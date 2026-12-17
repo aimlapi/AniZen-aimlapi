@@ -1,5 +1,6 @@
 package eu.kanade.domain.ai
 
+import eu.kanade.tachiyomi.data.ai.AimlApi
 import tachiyomi.core.common.preference.PreferenceStore
 
 class AiPreferences(
@@ -23,6 +24,12 @@ class AiPreferences(
     fun opencodeApiKey() = preferenceStore.getString("opencode_api_key", "")
 
     fun opencodeModel() = preferenceStore.getString("opencode_model", "deepseek-v4-flash-free")
+
+    // ANZ -->
+    fun aimlapiApiKey() = preferenceStore.getString("aimlapi_api_key", "")
+
+    fun aimlapiModel() = preferenceStore.getString("aimlapi_model", AimlApi.DEFAULT_MODEL)
+    // ANZ <--
 
     fun literouterApiKey() = preferenceStore.getString("literouter_api_key", "")
 

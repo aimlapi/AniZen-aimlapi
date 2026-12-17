@@ -15,6 +15,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import logcat.LogPriority
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import tachiyomi.core.common.util.lang.withIOContext
@@ -84,6 +85,9 @@ class AiManager(
             "gemini" -> aiPreferences.geminiApiKey().get()
             "deepseek" -> aiPreferences.deepseekApiKey().get()
             "opencode" -> aiPreferences.opencodeApiKey().get()
+            // ANZ -->
+            AimlApi.ENGINE -> aiPreferences.aimlapiApiKey().get()
+            // ANZ <--
             "literouter" -> aiPreferences.literouterApiKey().get()
             "tokenreply" -> aiPreferences.tokenreplyApiKey().get()
             "openai" -> aiPreferences.openaiApiKey().get()
@@ -123,6 +127,9 @@ class AiManager(
                 "gemini" -> callGeminiStream(messages, apiKey, systemInstruction, withTools = true).collect { emit(it) }
                 "deepseek" -> callOpenAiCompatibleEndpointStream("https://api.deepseek.com/chat/completions", aiPreferences.deepseekModel().get().ifBlank { "deepseek-chat" }, messages, apiKey, systemInstruction, withTools = true).collect { emit(it) }
                 "opencode" -> callOpenAiCompatibleEndpointStream("https://opencode.ai/zen/v1/chat/completions", aiPreferences.opencodeModel().get().ifBlank { "deepseek-v4-flash-free" }, messages, apiKey, systemInstruction, withTools = true).collect { emit(it) }
+                // ANZ -->
+                AimlApi.ENGINE -> callOpenAiCompatibleEndpointStream(AimlApi.CHAT_COMPLETIONS_URL, aiPreferences.aimlapiModel().get().ifBlank { AimlApi.DEFAULT_MODEL }, messages, apiKey, systemInstruction, withTools = true, client = AimlApi.httpClient(networkHelper.client)).collect { emit(it) }
+                // ANZ <--
                 "literouter" -> callOpenAiCompatibleEndpointStream("https://api.literouter.com/v1/chat/completions", aiPreferences.literouterModel().get().ifBlank { "deepseek-v4-flash-free" }, messages, apiKey, systemInstruction, withTools = true).collect { emit(it) }
                 "tokenreply" -> callOpenAiCompatibleEndpointStream("https://api.tokenreply.com/v1/chat/completions", aiPreferences.tokenreplyModel().get().ifBlank { "deepseek-v4-flash-free" }, messages, apiKey, systemInstruction, withTools = true).collect { emit(it) }
                 "openai" -> callOpenAiStream(messages, apiKey, systemInstruction, withTools = true).collect { emit(it) }
@@ -167,6 +174,9 @@ class AiManager(
             "gemini" -> aiPreferences.geminiApiKey().get()
             "deepseek" -> aiPreferences.deepseekApiKey().get()
             "opencode" -> aiPreferences.opencodeApiKey().get()
+            // ANZ -->
+            AimlApi.ENGINE -> aiPreferences.aimlapiApiKey().get()
+            // ANZ <--
             "literouter" -> aiPreferences.literouterApiKey().get()
             "tokenreply" -> aiPreferences.tokenreplyApiKey().get()
             "openai" -> aiPreferences.openaiApiKey().get()
@@ -197,6 +207,9 @@ class AiManager(
                 "gemini" -> callGeminiStream(listOf(ChatMessage(role = "user", content = prompt)), apiKey, "You are a senior behavioral data analyst.").collect { emit(it) }
                 "deepseek" -> callOpenAiCompatibleEndpointStream("https://api.deepseek.com/chat/completions", aiPreferences.deepseekModel().get().ifBlank { "deepseek-chat" }, listOf(ChatMessage(role = "user", content = prompt)), apiKey, "You are a senior behavioral data analyst.").collect { emit(it) }
                 "opencode" -> callOpenAiCompatibleEndpointStream("https://opencode.ai/zen/v1/chat/completions", aiPreferences.opencodeModel().get().ifBlank { "deepseek-v4-flash-free" }, listOf(ChatMessage(role = "user", content = prompt)), apiKey, "You are a senior behavioral data analyst.").collect { emit(it) }
+                // ANZ -->
+                AimlApi.ENGINE -> callOpenAiCompatibleEndpointStream(AimlApi.CHAT_COMPLETIONS_URL, aiPreferences.aimlapiModel().get().ifBlank { AimlApi.DEFAULT_MODEL }, listOf(ChatMessage(role = "user", content = prompt)), apiKey, "You are a senior behavioral data analyst.", client = AimlApi.httpClient(networkHelper.client)).collect { emit(it) }
+                // ANZ <--
                 "literouter" -> callOpenAiCompatibleEndpointStream("https://api.literouter.com/v1/chat/completions", aiPreferences.literouterModel().get().ifBlank { "deepseek-v4-flash-free" }, listOf(ChatMessage(role = "user", content = prompt)), apiKey, "You are a senior behavioral data analyst.").collect { emit(it) }
                 "tokenreply" -> callOpenAiCompatibleEndpointStream("https://api.tokenreply.com/v1/chat/completions", aiPreferences.tokenreplyModel().get().ifBlank { "deepseek-v4-flash-free" }, listOf(ChatMessage(role = "user", content = prompt)), apiKey, "You are a senior behavioral data analyst.").collect { emit(it) }
                 "openai" -> callOpenAiStream(listOf(ChatMessage(role = "user", content = prompt)), apiKey, "You are a senior behavioral data analyst.").collect { emit(it) }
@@ -587,6 +600,9 @@ class AiManager(
             "gemini" -> aiPreferences.geminiApiKey().get().split(",").firstOrNull()?.trim() ?: ""
             "deepseek" -> aiPreferences.deepseekApiKey().get()
             "opencode" -> aiPreferences.opencodeApiKey().get()
+            // ANZ -->
+            AimlApi.ENGINE -> aiPreferences.aimlapiApiKey().get()
+            // ANZ <--
             "literouter" -> aiPreferences.literouterApiKey().get()
             "tokenreply" -> aiPreferences.tokenreplyApiKey().get()
             "openai" -> aiPreferences.openaiApiKey().get()
@@ -613,6 +629,18 @@ class AiManager(
                         models.ifEmpty { getDefaultModelsForEngine(engine) }
                     }
                 }
+                // ANZ -->
+                AimlApi.ENGINE -> {
+                    val request = Request.Builder()
+                        .url(AimlApi.MODELS_URL)
+                        .header("Authorization", "Bearer $apiKey")
+                        .build()
+                    AimlApi.httpClient(networkHelper.client).newCall(request).execute().use { response ->
+                        if (!response.isSuccessful) return@withIOContext getDefaultModelsForEngine(engine)
+                        AimlApi.parseChatModels(response.body.string()).ifEmpty { getDefaultModelsForEngine(engine) }
+                    }
+                }
+                // ANZ <--
                 "openai", "openrouter", "together", "groq", "deepseek", "opencode", "literouter", "tokenreply" -> {
                     val url = when (engine) {
                         "openai" -> "https://api.openai.com/v1/models"
@@ -652,6 +680,9 @@ class AiManager(
             "together" -> listOf("meta-llama/Llama-3.3-70B-Instruct-Turbo", "deepseek-ai/DeepSeek-R1")
             "deepseek" -> listOf("deepseek-chat", "deepseek-reasoner")
             "opencode" -> listOf("deepseek-v4-flash-free", "deepseek-chat")
+            // ANZ -->
+            AimlApi.ENGINE -> AimlApi.FALLBACK_MODELS
+            // ANZ <--
             "literouter" -> listOf("deepseek-v4-flash-free", "deepseek-chat")
             "tokenreply" -> listOf("deepseek-v4-flash-free", "deepseek-chat")
             else -> listOf("llama-3.3-70b-versatile", "llama-3.1-8b-instant")
@@ -665,6 +696,9 @@ class AiManager(
         apiKey: String,
         systemInstruction: String? = null,
         withTools: Boolean = false,
+        // ANZ -->
+        client: OkHttpClient = networkHelper.client,
+        // ANZ <--
     ): Flow<String> = flow {
         val finalMessages = prepareFinalMessages(messages, systemInstruction, withTools)
         val requestBody = GroqRequest(messages = finalMessages, model = modelName, stream = true)
@@ -674,7 +708,7 @@ class AiManager(
             .header("Content-Type", "application/json")
             .post(json.encodeToString(GroqRequest.serializer(), requestBody).toRequestBody(jsonMediaType))
             .build()
-        executeOpenAiFormatStream(request).collect { emit(it) }
+        executeOpenAiFormatStream(request, client).collect { emit(it) }
     }
 
     private suspend fun callGroq(messages: List<ChatMessage>, apiKey: String, systemInstruction: String? = null): String? = withIOContext {
@@ -912,9 +946,14 @@ class AiManager(
         return result
     }
 
-    private fun executeOpenAiFormatStream(request: Request): Flow<String> = flow {
+    private fun executeOpenAiFormatStream(
+        request: Request,
+        // ANZ -->
+        client: OkHttpClient = networkHelper.client,
+        // ANZ <--
+    ): Flow<String> = flow {
         try {
-            val timedClient = networkHelper.client.newBuilder()
+            val timedClient = client.newBuilder()
                 .connectTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
                 .readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
                 .build()

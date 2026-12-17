@@ -10,6 +10,7 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.domain.ai.AiPreferences
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.tachiyomi.data.ai.AiManager
+import eu.kanade.tachiyomi.data.ai.AimlApi
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toPersistentMap
@@ -54,6 +55,9 @@ object SettingsAiScreen : SearchableSettings {
         val geminiKey by aiPreferences.geminiApiKey().collectAsState()
         val deepseekKey by aiPreferences.deepseekApiKey().collectAsState()
         val opencodeKey by aiPreferences.opencodeApiKey().collectAsState()
+        // ANZ -->
+        val aimlapiKey by aiPreferences.aimlapiApiKey().collectAsState()
+        // ANZ <--
         val literouterKey by aiPreferences.literouterApiKey().collectAsState()
         val tokenreplyKey by aiPreferences.tokenreplyApiKey().collectAsState()
         val openaiKey by aiPreferences.openaiApiKey().collectAsState()
@@ -66,6 +70,9 @@ object SettingsAiScreen : SearchableSettings {
             "gemini" -> geminiKey
             "deepseek" -> deepseekKey
             "opencode" -> opencodeKey
+            // ANZ -->
+            AimlApi.ENGINE -> aimlapiKey
+            // ANZ <--
             "literouter" -> literouterKey
             "tokenreply" -> tokenreplyKey
             "openai" -> openaiKey
@@ -87,6 +94,9 @@ object SettingsAiScreen : SearchableSettings {
             "gemini" -> aiPreferences.geminiModel()
             "deepseek" -> aiPreferences.deepseekModel()
             "opencode" -> aiPreferences.opencodeModel()
+            // ANZ -->
+            AimlApi.ENGINE -> aiPreferences.aimlapiModel()
+            // ANZ <--
             "literouter" -> aiPreferences.literouterModel()
             "tokenreply" -> aiPreferences.tokenreplyModel()
             "openai" -> aiPreferences.openaiModel()
@@ -108,6 +118,9 @@ object SettingsAiScreen : SearchableSettings {
             "gemini" -> aiPreferences.geminiApiKey()
             "deepseek" -> aiPreferences.deepseekApiKey()
             "opencode" -> aiPreferences.opencodeApiKey()
+            // ANZ -->
+            AimlApi.ENGINE -> aiPreferences.aimlapiApiKey()
+            // ANZ <--
             "literouter" -> aiPreferences.literouterApiKey()
             "tokenreply" -> aiPreferences.tokenreplyApiKey()
             "openai" -> aiPreferences.openaiApiKey()
@@ -121,6 +134,9 @@ object SettingsAiScreen : SearchableSettings {
             "gemini" -> stringResource(MR.strings.pref_ai_gemini_api_key)
             "deepseek" -> "DeepSeek API Key"
             "opencode" -> "OpenCode Zen API Key"
+            // ANZ -->
+            AimlApi.ENGINE -> "AI/ML API Key"
+            // ANZ <--
             "literouter" -> "LiteRouter API Key"
             "tokenreply" -> "TokenReply API Key"
             "openai" -> "OpenAI API Key"
@@ -134,6 +150,9 @@ object SettingsAiScreen : SearchableSettings {
             "gemini" -> "Supports multiple comma-separated keys for health rotation"
             "deepseek" -> "Used for official DeepSeek API"
             "opencode" -> "Used for OpenCode Zen endpoint"
+            // ANZ -->
+            AimlApi.ENGINE -> "One key for many chat models (aimlapi.com/app/keys)"
+            // ANZ <--
             "literouter" -> "Used for LiteRouter endpoint"
             "tokenreply" -> "Used for TokenReply endpoint"
             "openai" -> "Used for GPT-4o / o-series models"
@@ -156,6 +175,9 @@ object SettingsAiScreen : SearchableSettings {
                     title = "AI Model Provider",
                     subtitle = "Choose the active AI service provider",
                     entries = persistentMapOf(
+                        // ANZ -->
+                        AimlApi.ENGINE to AimlApi.DISPLAY_NAME,
+                        // ANZ <--
                         "gemini" to "Google Gemini",
                         "deepseek" to "DeepSeek V4 (Official)",
                         "opencode" to "OpenCode Zen",
