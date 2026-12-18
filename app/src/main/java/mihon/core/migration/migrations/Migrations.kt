@@ -10,7 +10,4 @@ val migrations: List<Migration>
         // KMK -->
         SetupAppUpdateMigration(),
         // KMK <--
-        // ANZ -->
-        KeepGeminiAiEngineMigration(),
-        // ANZ <--
     )

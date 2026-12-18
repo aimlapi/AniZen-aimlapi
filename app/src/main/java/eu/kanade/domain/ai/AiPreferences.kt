@@ -9,10 +9,7 @@ class AiPreferences(
 
     fun enableAi() = preferenceStore.getBoolean("enable_ai", false)
 
-    // ANZ -->
-    // Existing Gemini setups keep their provider, see KeepGeminiAiEngineMigration.
-    fun aiEngine() = preferenceStore.getString("ai_engine", AimlApi.ENGINE)
-    // ANZ <--
+    fun aiEngine() = preferenceStore.getString("ai_engine", "gemini")
 
     fun geminiApiKey() = preferenceStore.getString("gemini_api_key", "")
 
