@@ -15,6 +15,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toPersistentMap
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.ank.AMR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import uy.kohesive.injekt.Injekt
@@ -135,7 +136,7 @@ object SettingsAiScreen : SearchableSettings {
             "deepseek" -> "DeepSeek API Key"
             "opencode" -> "OpenCode Zen API Key"
             // ANZ -->
-            AimlApi.ENGINE -> "AI/ML API Key"
+            AimlApi.ENGINE -> stringResource(AMR.strings.pref_ai_aimlapi_api_key)
             // ANZ <--
             "literouter" -> "LiteRouter API Key"
             "tokenreply" -> "TokenReply API Key"
@@ -151,7 +152,7 @@ object SettingsAiScreen : SearchableSettings {
             "deepseek" -> "Used for official DeepSeek API"
             "opencode" -> "Used for OpenCode Zen endpoint"
             // ANZ -->
-            AimlApi.ENGINE -> "One key for many chat models (aimlapi.com/app/keys)"
+            AimlApi.ENGINE -> stringResource(AMR.strings.pref_ai_aimlapi_api_key_summary)
             // ANZ <--
             "literouter" -> "Used for LiteRouter endpoint"
             "tokenreply" -> "Used for TokenReply endpoint"
